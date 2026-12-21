@@ -15,6 +15,7 @@ The illustrated header shows the period at a glance: a sun for peak hours, a moo
 - Tap any value to open its history
 - English and French, following the Home Assistant language
 - Light and dark theme, `prefers-reduced-motion` honoured
+- A mini card (`custom:tarif-mini-card`) without the chips
 - Single file, no dependency
 
 ## Installation
@@ -60,6 +61,10 @@ boost_discount: 60
 | `boost_discount` | no | Discount of the boost slot, in percent off the peak price: a number or an entity. Adds a chip with the discounted price, also used as the price now during the slot when `price` is not set |
 | `name` | no | Card title (`Tariff` / `Tarif`) |
 | `language` | no | `en` or `fr` (defaults to the Home Assistant language) |
+
+### Mini card
+
+`custom:tarif-mini-card` takes the same options and shows the header, the price now and the next change, without the chips. It suits a home view, with the full card on an energy view.
 
 ### Off-peak hours that change with the season
 

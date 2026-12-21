@@ -1,6 +1,6 @@
 // ── tarif-card: the electricity tariff period, the price now and the next change ──
 (() => {
-  var TARIF_CARD_VERSION = '1.1.0';
+  var TARIF_CARD_VERSION = '1.2.0';
   var MINUTES_PER_DAY = 1440;
   var LOOKAHEAD_MINUTES = 2 * MINUTES_PER_DAY;
   var REFRESH_MS = 30000;
@@ -133,6 +133,10 @@
       clearInterval(this._timer);
     }
 
+    get _showChips() {
+      return true;
+    }
+
     getCardSize() {
       return 3;
     }
@@ -252,7 +256,7 @@
         `<button class="pill" data-more="${esc(this._config.tariff)}"><i></i>${esc(status)}</button></div></div></div>` +
         `<div class="body"><button class="big" data-more="${esc(typeof this._config.price === 'string' ? this._config.price : '')}">` +
         `<span class="val">${price == null ? '—' : esc(this._money(price, 4))}</span><span class="unit">/kWh · ${esc(t.now)}</span></button>` +
-        `${this._nextLine(t, now)}${this._chips(t)}</div></ha-card>`;
+        `${this._nextLine(t, now)}${this._showChips ? this._chips(t) : ''}</div></ha-card>`;
     }
 
     _onClick(ev) {
@@ -286,10 +290,26 @@
     }
   }
 
-  if (!customElements.get('tarif-card')) customElements.define('tarif-card', TarifCard);
+  class TarifMiniCard extends TarifCard {
+    get _showChips() {
+      return false;
+    }
+
+    getCardSize() {
+      return 2;
+    }
+  }
+
+  var CARDS = [
+    { type: 'tarif-card', element: TarifCard, name: 'Tarif Card', description: 'Electricity tariff period (peak / off-peak / boost), the price now, the next change and the prices' },
+    { type: 'tarif-mini-card', element: TarifMiniCard, name: 'Tarif Mini Card', description: 'Compact tariff card: the period, the price now and the next change' },
+  ];
   window.customCards = window.customCards || [];
-  if (!window.customCards.some((c) => c.type === 'tarif-card')) {
-    window.customCards.push({ type: 'tarif-card', name: 'Tarif Card', description: 'Electricity tariff period (peak / off-peak / boost), the price now and the next change', documentationURL: 'https://github.com/VPecquerie/ha-tarif-card' });
+  for (var card of CARDS) {
+    if (!customElements.get(card.type)) customElements.define(card.type, card.element);
+    if (!window.customCards.some((c) => c.type === card.type)) {
+      window.customCards.push({ type: card.type, name: card.name, description: card.description, documentationURL: 'https://github.com/VPecquerie/ha-tarif-card' });
+    }
   }
   window.TarifCardLogic = { parseRanges, inRanges, minuteOfDay, boostWindow, periodAt, nextChange, durationText, TEXTS };
   console.info(`%c TARIF-CARD %c v${TARIF_CARD_VERSION} `, 'color:#fff;background:#4fd1a5;font-weight:700', 'color:#4fd1a5;background:#fff');

@@ -22,10 +22,10 @@ function load() {
     customElements: { get: (n) => registry.get(n), define: (n, c) => registry.set(n, c) },
   });
   vm.runInContext(source, context);
-  return { logic: window.TarifCardLogic, Card: registry.get("tarif-card"), window };
+  return { logic: window.TarifCardLogic, Card: registry.get("tarif-card"), MiniCard: registry.get("tarif-mini-card"), window };
 }
 
-const { logic, Card, window } = load();
+const { logic, Card, MiniCard, window } = load();
 const TZ = "Europe/Paris";
 const WINTER = "01:36-07:06, 14:06-16:36";
 // 2026-12-21 in Paris (UTC+1).
@@ -165,6 +165,18 @@ test("a click on a value opens its more-info", () => {
   assert.equal(card.events[0].detail.entityId, "input_number.hp");
 });
 
-test("registers itself in the card picker", () => {
-  assert.ok(window.customCards.some((c) => c.type === "tarif-card"));
+test("registers both cards in the card picker", () => {
+  assert.equal(JSON.stringify(window.customCards.map((c) => c.type)), JSON.stringify(["tarif-card", "tarif-mini-card"]));
+});
+
+test("mini card: the period, the price now and the next change, without the chips", () => {
+  const card = new MiniCard();
+  card.setConfig({ ...CONFIG, boost_discount: 60 });
+  card.hass = hass(BASE);
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /Heures creuses/);
+  assert.match(html, /<span class="val">0,15\s€/);
+  assert.match(html, /class="next"/);
+  assert.doesNotMatch(html, /class="chips/);
+  assert.equal(card.getCardSize(), 2);
 });
