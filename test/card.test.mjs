@@ -98,6 +98,20 @@ const CONFIG = {
   subscription: "input_number.abo", subscription_period: "year", boost: "binary_sensor.ev", boost_name: "Elec'Car+",
 };
 
+test("render: boost_discount adds a boost chip priced off the peak price, chips laid out two by two", () => {
+  const html = render(BASE, { ...CONFIG, boost_discount: 60 }).shadowRoot.innerHTML;
+  assert.match(html, /Elec&#39;Car\+ · −60 %<\/span><span class="cv">0,104\s€/);
+  assert.match(html, /class="chips two-by-two"/);
+  assert.doesNotMatch(render(BASE).shadowRoot.innerHTML, /class="chips two-by-two"|−60/);
+});
+
+test("render: during the boost slot without a price sensor, the price now is the discounted peak price", () => {
+  const states = BASE.map((s) => (s[0] === "binary_sensor.ev" ? ["binary_sensor.ev", "on", {}] : s));
+  const { price, ...config } = { ...CONFIG, boost_discount: "input_number.remise" };
+  const html = render([...states, ["input_number.remise", "60"]], config).shadowRoot.innerHTML;
+  assert.match(html, /<span class="val">0,104\s€/);
+});
+
 function render(states, config = CONFIG, language = "fr") {
   const card = new Card();
   card.setConfig(config);

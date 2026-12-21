@@ -11,7 +11,7 @@ The illustrated header shows the period at a glance: a sun for peak hours, a moo
 - The current period, from a sensor giving `hp` / `hc`, with a boost slot (a Times of the Day sensor) taking over while it is on
 - The price now, from a price sensor, else the period's own price
 - The next change, such as *Peak hours in 2 h 07 · 16:36*, computed from the off-peak hours and the boost slot and refreshed every 30 s
-- Chips with the peak price, the off-peak price and the monthly subscription
+- Chips with the peak price, the off-peak price, the boost price and its discount, and the monthly subscription
 - Tap any value to open its history
 - English and French, following the Home Assistant language
 - Light and dark theme, `prefers-reduced-motion` honoured
@@ -44,6 +44,7 @@ subscription: input_number.abonnement_electricite_annuel
 subscription_period: year
 boost: binary_sensor.creneau_elec_car
 boost_name: Elec'Car+
+boost_discount: 60
 ```
 
 | Option | Required | Description |
@@ -56,6 +57,7 @@ boost_name: Elec'Car+
 | `subscription_period` | no | `month` (default) or `year`. A yearly price is shown per month |
 | `boost` | no | A [Times of the Day](https://www.home-assistant.io/integrations/tod/) binary sensor for a boost slot (e.g. an EV charging offer). While it is on, the period is the boost; its `after` / `before` attributes give the next change |
 | `boost_name` | no | Label of the boost period (defaults to the sensor's name) |
+| `boost_discount` | no | Discount of the boost slot, in percent off the peak price: a number or an entity. Adds a chip with the discounted price, also used as the price now during the slot when `price` is not set |
 | `name` | no | Card title (`Tariff` / `Tarif`) |
 | `language` | no | `en` or `fr` (defaults to the Home Assistant language) |
 

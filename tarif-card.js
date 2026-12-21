@@ -1,6 +1,6 @@
 // ── tarif-card: the electricity tariff period, the price now and the next change ──
 (() => {
-  var TARIF_CARD_VERSION = '1.0.0';
+  var TARIF_CARD_VERSION = '1.1.0';
   var MINUTES_PER_DAY = 1440;
   var LOOKAHEAD_MINUTES = 2 * MINUTES_PER_DAY;
   var REFRESH_MS = 30000;
@@ -198,6 +198,19 @@
       return `<button class="chip" data-more="${esc(entity || '')}"><span class="cl">${esc(label)}</span><span class="cv">${esc(value)}</span></button>`;
     }
 
+    _boostPrice() {
+      var hp = this._number(this._config.price_hp), discount = this._number(this._config.boost_discount);
+      return hp == null || discount == null ? null : hp * (1 - discount / 100);
+    }
+
+    _boostChip(t) {
+      var price = this._boostPrice();
+      if (price == null) return '';
+      var discount = new Intl.NumberFormat(this._lang()).format(this._number(this._config.boost_discount));
+      var label = `${this._periodName('boost', t)} · −${discount} %`;
+      return this._chip(label, this._money(price, 4), typeof this._config.boost === 'string' ? this._config.boost : '');
+    }
+
     _chips(t) {
       var c = this._config;
       var hp = this._number(c.price_hp), hc = this._number(c.price_hc), sub = this._number(c.subscription);
@@ -205,9 +218,16 @@
       var chips = [
         this._chip(t.price_hp, hp == null ? null : this._money(hp, 4), typeof c.price_hp === 'string' ? c.price_hp : ''),
         this._chip(t.price_hc, hc == null ? null : this._money(hc, 4), typeof c.price_hc === 'string' ? c.price_hc : ''),
+        this._boostChip(t),
         this._chip(t.subscription, monthly == null ? null : `${this._money(monthly)}${t.per_month}`, typeof c.subscription === 'string' ? c.subscription : ''),
-      ].join('');
-      return chips ? `<div class="chips">${chips}</div>` : '';
+      ].filter((chip) => chip);
+      if (!chips.length) return '';
+      return `<div class="chips${chips.length === 4 ? ' two-by-two' : ''}">${chips.join('')}</div>`;
+    }
+
+    _periodPrice(period) {
+      if (period === 'boost') return this._boostPrice();
+      return period === 'hc' || period === 'hp' ? this._number(this._config[`price_${period}`]) : null;
     }
 
     _render() {
@@ -222,7 +242,7 @@
       var now = Date.now();
       var scene = period || 'hp';
       var color = PERIOD_COLORS[scene];
-      var price = this._number(this._config.price) ?? (period === 'hc' ? this._number(this._config.price_hc) : period === 'hp' ? this._number(this._config.price_hp) : null);
+      var price = this._number(this._config.price) ?? this._periodPrice(period);
       var status = period ? this._periodName(period, t) : t.unknown;
       var uid = (this._uid ||= Math.random().toString(36).slice(2, 8));
       this.shadowRoot.innerHTML = `${this._styles()}<ha-card style="--tc-color:${color};--tc-ink:${SCENES[scene].ink}">` +
@@ -255,7 +275,7 @@
         '.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px}' +
         '.big{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.val{font-size:30px;line-height:1.1;color:var(--primary-text-color)}.unit{font-size:13px;color:var(--secondary-text-color)}' +
         '.next{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--secondary-text-color)}.next ha-icon{--mdc-icon-size:16px;color:var(--tc-color)}' +
-        '.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}' +
+        '.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}.chips.two-by-two{grid-template-columns:repeat(2,minmax(0,1fr))}' +
         '.chip{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:var(--secondary-background-color,rgba(128,128,128,.12));min-width:0}' +
         '.cl{font-size:11px;color:var(--secondary-text-color)}.cv{font-size:15px;font-weight:500;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
         '.empty{padding:16px;color:var(--secondary-text-color)}' +
