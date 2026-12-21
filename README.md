@@ -4,7 +4,7 @@ A Lovelace card for Home Assistant that shows the electricity tariff period you 
 
 The illustrated header shows the period at a glance: a sun for peak hours, a moon and stars for off-peak hours, and a car on charge during the boost slot.
 
-<!-- screenshot -->
+![Tarif Card during off-peak hours](docs/screenshot.png)
 
 ## Features
 
