@@ -1,0 +1,12 @@
+{
+  "name": "ha-tarif-card",
+  "version": "1.0.0",
+  "description": "Lovelace card for Home Assistant: the electricity tariff period (peak / off-peak / boost), the price now and the next change.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check tarif-card.js",
+    "test": "node --test test/"
+  },
+  "license": "MIT"
+}
